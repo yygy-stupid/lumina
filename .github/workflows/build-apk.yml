@@ -1,0 +1,39 @@
+name: Build Debug APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch zoom
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path("lib/src/features/reader/presentation/reader_webview.dart")
+          s=p.read_text()
+          s=s.replace("      supportZoom: false,","      supportZoom: true,\n      builtInZoomControls: true,\n      displayZoomControls: false,")
+          assert "supportZoom: true" in s, "pattern missing"
+          p.write_text(s)
+          h=pathlib.Path("lib/src/features/reader/data/reader_scripts.dart")
+          t=h.read_text()
+          assert "user-scalable=no" in t, "viewport pattern missing"
+          t=t.replace("maximum-scale=1.0, user-scalable=no","maximum-scale=5.0, user-scalable=yes")
+          h.write_text(t)
+          PY
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - run: cargo install cargo-ndk
+      - run: flutter pub get
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumina-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
